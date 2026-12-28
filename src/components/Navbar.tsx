@@ -1,7 +1,7 @@
 import {Link} from "react-router-dom";
 import {useCart} from "../context/CartContext";
 
-export function Navbar() {
+export default function Navbar() {
   const { items } = useCart();
   const count = items.reduce((total, item) => total + item.quantity, 0);
 
