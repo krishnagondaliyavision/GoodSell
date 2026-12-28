@@ -8,6 +8,8 @@ import SearchBar from "../components/SearchBar";
 import { useDebounce } from "../hooks/useDebounce";
 import type { Product } from "../types/product";
 
+const ITEMS_PER_PAGE = 12;
+
 export default function HomePage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<string[]>([]);
@@ -17,6 +19,7 @@ export default function HomePage() {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
   const [sortOrder, setSortOrder] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
 
   const debouncedSearch = useDebounce(search, 500);
 
@@ -41,6 +44,11 @@ export default function HomePage() {
     loadData();
   }, []);
 
+  // Reset to page 1 whenever search, category, or sort changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [debouncedSearch, category, sortOrder]);
+
   const visibleProducts = useMemo(() => {
     let result = products.filter((p) => {
       const matchesSearch = p.title
@@ -61,10 +69,23 @@ export default function HomePage() {
     return result;
   }, [products, debouncedSearch, category, sortOrder]);
 
+  const totalPages = Math.ceil(visibleProducts.length / ITEMS_PER_PAGE);
+  const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
+  const paginatedProducts = visibleProducts.slice(
+    startIndex,
+    startIndex + ITEMS_PER_PAGE
+  );
+
+  const goToPage = (page: number) => {
+    setCurrentPage(page);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   const clearFilters = () => {
     setSearch("");
     setCategory("all");
     setSortOrder("");
+    setCurrentPage(1);
   };
 
   if (isLoading) return <Loader />;
@@ -93,11 +114,37 @@ export default function HomePage() {
           </button>
         </div>
       ) : (
-        <div className="grid">
-          {visibleProducts.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </div>
+        <>
+          <div className="grid">
+            {paginatedProducts.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+
+          {totalPages > 1 && (
+            <div className="pagination">
+              <button
+                className="btn-sm"
+                disabled={currentPage === 1}
+                onClick={() => goToPage(currentPage - 1)}
+              >
+                ← Prev
+              </button>
+
+              <span className="page-info">
+                Page {currentPage} of {totalPages}
+              </span>
+
+              <button
+                className="btn-sm"
+                disabled={currentPage === totalPages}
+                onClick={() => goToPage(currentPage + 1)}
+              >
+                Next →
+              </button>
+            </div>
+          )}
+        </>
       )}
     </main>
   );

@@ -1,20 +1,14 @@
-# React + Vite
+GoodSell — Product Browser App
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A responsive e-commerce Product Browser app built with React, TypeScript, Vite, and React Router, powered by the live DummyJSON REST API.
 
-Currently, two official plugins are available:
+Live URL: 
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+dummy json link : https://dummyjson.com/products
 
-## React Compiler
-
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
-
-Note: This will impact Vite dev & build performances.
-You can also try [the experimental native React Compiler support in plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md#rust-react-compiler) by using `compiler: true` in the plugin options instead of using the Babel plugin.
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
-# GoodSell
+Tech Stack
+Frontend: React 19 + TypeScript + Vite
+Routing: react-router-dom
+State & Storage: Context API + localStorage (Cart & Demo Auth)
+Styling: Plain responsive CSS (Flexbox & Grid)
+Testing: Vitest
