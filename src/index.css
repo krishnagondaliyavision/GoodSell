@@ -554,3 +554,23 @@ body {
   background: #ffffff;
   margin-top: 32px;
 }
+.card-link {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  text-decoration: none;
+  color: inherit;
+}
+
+.card-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 0 12px 12px;
+}
+
+.btn-sm-full {
+  width: 100%;
+  padding: 8px 10px;
+  font-size: 0.85rem;
+}
