@@ -1,52 +1,49 @@
-import {createContext,useContext,useEffect,useState,type ReactNode } from "react";
-import type { CartItem,Product } from "../types/product";
+import { Link } from "react-router-dom";
+import { useCart } from "../context/CartContext";
 
-type Cart = {
-  items: CartItem[]; 
-  addToCart: (product: Product) => void;
-  updateQuantity: (product: Product, quantity: number) => void}
+export default function CartPage() {
+  const { items, updateQuantity } = useCart();
 
-const CartContext = createContext<Cart | null>(null);
-const KEY = "product-browser-cart";
+  const total = items.reduce(
+    (sum, item) => sum + item.product.price * item.quantity,
+    0
+  );
 
- function localCart(): CartItem[] {
-    try {
-      return JSON.parse(localStorage.getItem(KEY) || "[]");
-    } catch {
-      return [];
-    }
-  }
-
-export function CartProvider ({children} : {children: ReactNode}) {
-  const [items, setItems] = useState<CartItem[]>([]);
-
-  useEffect(() => {
-    localStorage.setItem(KEY, JSON.stringify(items));
-  }, [items]);
-
-  function addToCart(product : Product){
-    const found = items.find((item) => item.product.id === product.id);
-    if (found) {
-      setItems(items.map((item) => (item.product.id === product.id ? { ...item, quantity: item.quantity + 1 } : item)));
-    } else {
-      setItems([...items, { product, quantity: 1 }]);
-    }
-  }
-
-  function updateQuantity(product: Product, quantity: number) {
-    if(quantity <= 0) {
-      setItems(items.filter((item) => item.product.id !== product.id));
-    } else {
-      setItems(items.map((item) => (item.product.id === product.id ? { ...item, quantity } :  item)));
-    }
+  if (items.length === 0) {
+    return (
+      <div>
+        <h1>Your Cart</h1>
+        <p>Your cart is empty.</p>
+        <Link to="/">Browse products</Link>
+      </div>
+    );
   }
 
   return (
-    <CartContext.Provider value={{ items, addToCart, updateQuantity }}>
-      {children}
-    </CartContext.Provider>
+    <div>
+      <Link to="/">← Back to Products</Link>
+      <h1>Your Cart</h1>
+
+      {items.map((item) => (
+        <div key={item.product.id} className="card">
+          <img src={item.product.thumbnail} alt={item.product.title} width="80" />
+          <h3>{item.product.title}</h3>
+          <p>Price: ${item.product.price}</p>
+
+          <button onClick={() => updateQuantity(item.product.id, item.quantity - 1)}>
+            −
+          </button>
+          <span> {item.quantity} </span>
+          <button onClick={() => updateQuantity(item.product.id, item.quantity + 1)}>
+            +
+          </button>
+          <button onClick={() => updateQuantity(item.product.id, 0)}>
+            Remove
+          </button>
+        </div>
+      ))}
+
+      <h2>Total: ${total.toFixed(2)}</h2>
+    </div>
   );
-}
-export function useCart() {
-  return useContext(CartContext);
 }
