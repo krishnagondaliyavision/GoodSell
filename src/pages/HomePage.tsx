@@ -1,64 +1,104 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { fetchCategories, fetchProducts } from "../api/products";
+import ErrorState from "../components/ErrorState";
+import FilterSortBar from "../components/FilterSortBar";
+import Loader from "../components/Loader";
 import ProductCard from "../components/ProductCard";
+import SearchBar from "../components/SearchBar";
+import { useDebounce } from "../hooks/useDebounce";
 import type { Product } from "../types/product";
 
 export default function HomePage() {
   const [products, setProducts] = useState<Product[]>([]);
+  const [categories, setCategories] = useState<string[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
   const [search, setSearch] = useState("");
-  const [category, setCategory] = useState("");
-  const [sort, setSort] = useState("");
+  const [category, setCategory] = useState("all");
+  const [sortOrder, setSortOrder] = useState("");
+
+  const debouncedSearch = useDebounce(search, 500);
+
+  const loadData = async () => {
+    try {
+      setIsLoading(true);
+      setError(null);
+      const [prods, cats] = await Promise.all([
+        fetchProducts(),
+        fetchCategories(),
+      ]);
+      setProducts(prods);
+      setCategories(cats);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to load products");
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   useEffect(() => {
-    fetch("https://dummyjson.com/products?limit=0")
-      .then((res) => res.json())
-      .then((data) => setProducts(data.products));
+    loadData();
   }, []);
 
-  const visibleProducts = products.filter((product) =>
-    product.title.toLowerCase().includes(search.toLowerCase()) &&
-    (category === "" || product.category === category)
-  );
+  const visibleProducts = useMemo(() => {
+    let result = products.filter((p) => {
+      const matchesSearch = p.title
+        .toLowerCase()
+        .includes(debouncedSearch.toLowerCase());
+      const matchesCategory = category === "all" || p.category === category;
+      return matchesSearch && matchesCategory;
+    });
 
-  const sortedProducts = [...visibleProducts].sort((a, b) => {
-    if (sort === "price-low") return a.price - b.price;
-    if (sort === "price-high") return b.price - a.price;
-    if (sort === "rating") return b.rating - a.rating;
-    return 0;
-  });
+    if (sortOrder === "price-asc") {
+      result = [...result].sort((a, b) => a.price - b.price);
+    } else if (sortOrder === "price-desc") {
+      result = [...result].sort((a, b) => b.price - a.price);
+    } else if (sortOrder === "rating") {
+      result = [...result].sort((a, b) => b.rating - a.rating);
+    }
+
+    return result;
+  }, [products, debouncedSearch, category, sortOrder]);
+
+  const clearFilters = () => {
+    setSearch("");
+    setCategory("all");
+    setSortOrder("");
+  };
+
+  if (isLoading) return <Loader />;
+  if (error) return <ErrorState message={error} onRetry={loadData} />;
 
   return (
-    <div>
+    <main className="container">
       <h1>Products</h1>
-      <input
-        type="text"
-        placeholder="Search products..."
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-      />
-      <select value={category} onChange={(e) => setCategory(e.target.value)}>
-        <option value="">All Categories</option>
-        <option value="smartphones">Smartphones</option>
-        <option value="laptops">Laptops</option>
-        <option value="fragrances">Fragrances</option>
-        <option value="skin-care">Skin Care</option>
-        <option value="groceries">Groceries</option>
-        <option value="home-decoration">Home Decoration</option>
-      </select>
-      <select value={sort} onChange={(e) => setSort(e.target.value)}>
-        <option value="">Sort by...</option>
-        <option value="price-low">Price: Low to High</option>
-        <option value="price-high">Price: High to Low</option>
-        <option value="rating">Rating</option>
-      </select>
 
-      {products.length > 0 && sortedProducts.length === 0 && (
-        <p>No products found.</p>
-      )}
-      <div className="grid">
-        {sortedProducts.map((p) => (
-          <ProductCard key={p.id} product={p} />
-        ))}
+      <div className="controls">
+        <SearchBar value={search} onChange={setSearch} />
+        <FilterSortBar
+          categories={categories}
+          category={category}
+          sortOrder={sortOrder}
+          onCategoryChange={setCategory}
+          onSortChange={setSortOrder}
+        />
       </div>
-    </div>
+
+      {visibleProducts.length === 0 ? (
+        <div className="status-box">
+          <p>No products found.</p>
+          <button className="btn" onClick={clearFilters}>
+            Clear Filters
+          </button>
+        </div>
+      ) : (
+        <div className="grid">
+          {visibleProducts.map((product) => (
+            <ProductCard key={product.id} product={product} />
+          ))}
+        </div>
+      )}
+    </main>
   );
 }

@@ -1,49 +1,76 @@
 import { Link } from "react-router-dom";
 import { useCart } from "../context/CartContext";
+import { calculateCartTotal } from "../utils/cartUtils";
 
 export default function CartPage() {
   const { items, updateQuantity } = useCart();
-
-  const total = items.reduce(
-    (sum, item) => sum + item.product.price * item.quantity,
-    0
-  );
+  const total = calculateCartTotal(items);
 
   if (items.length === 0) {
     return (
-      <div>
+      <main className="container status-box">
         <h1>Your Cart</h1>
         <p>Your cart is empty.</p>
-        <Link to="/">Browse products</Link>
-      </div>
+        <Link to="/" className="btn">
+          Browse Products
+        </Link>
+      </main>
     );
   }
 
   return (
-    <div>
-      <Link to="/">← Back to Products</Link>
+    <main className="container">
+      <Link to="/" className="back-link">
+        ← Back to Products
+      </Link>
       <h1>Your Cart</h1>
 
-      {items.map((item) => (
-        <div key={item.product.id} className="card">
-          <img src={item.product.thumbnail} alt={item.product.title} width="80" />
-          <h3>{item.product.title}</h3>
-          <p>Price: ${item.product.price}</p>
+      <div className="cart-list">
+        {items.map((item) => (
+          <div key={item.product.id} className="cart-item">
+            <img src={item.product.thumbnail} alt={item.product.title} />
 
-          <button onClick={() => updateQuantity(item.product.id, item.quantity - 1)}>
-            −
-          </button>
-          <span> {item.quantity} </span>
-          <button onClick={() => updateQuantity(item.product.id, item.quantity + 1)}>
-            +
-          </button>
-          <button onClick={() => updateQuantity(item.product.id, 0)}>
-            Remove
-          </button>
-        </div>
-      ))}
+            <div className="cart-item-info">
+              <h3>{item.product.title}</h3>
+              <p>${item.product.price.toFixed(2)} each</p>
+              <p>
+                Subtotal: ${(item.product.price * item.quantity).toFixed(2)}
+              </p>
+            </div>
 
-      <h2>Total: ${total.toFixed(2)}</h2>
-    </div>
+            <div className="qty-controls">
+              <button
+                className="btn-sm"
+                onClick={() =>
+                  updateQuantity(item.product.id, item.quantity - 1)
+                }
+              >
+                −
+              </button>
+              <span>{item.quantity}</span>
+              <button
+                className="btn-sm"
+                onClick={() =>
+                  updateQuantity(item.product.id, item.quantity + 1)
+                }
+              >
+                +
+              </button>
+            </div>
+
+            <button
+              className="btn-remove"
+              onClick={() => updateQuantity(item.product.id, 0)}
+            >
+              Remove
+            </button>
+          </div>
+        ))}
+      </div>
+
+      <div className="cart-summary">
+        <h2>Total: ${total.toFixed(2)}</h2>
+      </div>
+    </main>
   );
 }
