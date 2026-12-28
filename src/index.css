@@ -101,6 +101,11 @@ body { margin: 0; font-family: system-ui, sans-serif; background: #f3f4f6; color
 body {margin: 0; font-family: "Inter", system-ui, sans-serif; background: #f3f4f6; color: #111827;
 }
 
+
+.orders-section { margin-top: 24px; border-top: 1px solid #e5e7eb; padding-top: 16px; }
+.order-card { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; padding: 12px; margin-bottom: 12px; }
+
+
 /* Pagination */
 .pagination {
   display: flex;
@@ -119,3 +124,5 @@ body {margin: 0; font-family: "Inter", system-ui, sans-serif; background: #f3f4f
   font-weight: 600;
   color: #374151;
 }
+
+

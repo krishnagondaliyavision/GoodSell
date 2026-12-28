@@ -2,6 +2,18 @@ import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
+type Order = {
+  id: string;
+  userEmail?: string;
+  items: {
+    product: { id: number; title: string; price: number };
+    quantity: number;
+  }[];
+  total: number;
+  address: string;
+  date: string;
+};
+
 export default function AuthPage() {
   const { user, register, login, logout } = useAuth();
   const navigate = useNavigate();
@@ -13,6 +25,16 @@ export default function AuthPage() {
   const [error, setError] = useState<string | null>(null);
 
   if (user) {
+    let userOrders: Order[] = [];
+    try {
+      const allOrders: Order[] = JSON.parse(
+        localStorage.getItem("goodsell-orders") || "[]"
+      );
+      userOrders = allOrders.filter((o) => o.userEmail === user.email);
+    } catch {
+      userOrders = [];
+    }
+
     return (
       <main className="container">
         <div className="auth-card">
@@ -31,6 +53,32 @@ export default function AuthPage() {
               Logout
             </button>
           </div>
+
+          <section className="orders-section">
+            <h2>My Orders ({userOrders.length})</h2>
+
+            {userOrders.length === 0 ? (
+              <p className="account-meta">
+                You haven't placed any orders yet.
+              </p>
+            ) : (
+              userOrders.map((order) => (
+                <div key={order.id} className="order-card">
+                  <div className="summary-row">
+                    <strong>{order.id}</strong>
+                    <span>{order.date}</span>
+                  </div>
+                  <p className="account-meta">
+                    {order.items
+                      .map((i) => `${i.product.title} × ${i.quantity}`)
+                      .join(", ")}
+                  </p>
+                  <p className="account-meta">Deliver to: {order.address}</p>
+                  <p className="subtotal">Total: ${order.total.toFixed(2)}</p>
+                </div>
+              ))
+            )}
+          </section>
         </div>
       </main>
     );

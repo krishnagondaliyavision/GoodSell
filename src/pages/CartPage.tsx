@@ -1,4 +1,4 @@
-import { useState,type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
@@ -24,6 +24,28 @@ export default function CartPage() {
     }
 
     const id = `GS-${Date.now().toString().slice(-6)}`;
+
+    const newOrder = {
+      id,
+      userEmail: user?.email,
+      items,
+      total,
+      address: address.trim(),
+      date: new Date().toLocaleDateString(),
+    };
+
+    try {
+      const existing = JSON.parse(
+        localStorage.getItem("goodsell-orders") || "[]"
+      );
+      localStorage.setItem(
+        "goodsell-orders",
+        JSON.stringify([newOrder, ...existing])
+      );
+    } catch {
+      // ignore storage errors
+    }
+
     setOrderId(id);
     clearCart();
   };
@@ -37,9 +59,14 @@ export default function CartPage() {
           <strong>{orderId}</strong> has been placed.
         </p>
         <p>Delivering to: {address}</p>
-        <Link to="/" className="btn btn-primary">
-          Continue Shopping
-        </Link>
+        <div className="btn-row">
+          <Link to="/account" className="btn">
+            View My Orders
+          </Link>
+          <Link to="/" className="btn btn-primary">
+            Continue Shopping
+          </Link>
+        </div>
       </main>
     );
   }
