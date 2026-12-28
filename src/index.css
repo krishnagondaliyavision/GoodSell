@@ -97,3 +97,10 @@ body { margin: 0; font-family: system-ui, sans-serif; background: #f3f4f6; color
 .spinner { width: 32px; height: 32px; border: 3px solid #e5e7eb; border-top-color: #2563eb; border-radius: 50%; animation: spin 0.8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .footer { text-align: center; padding: 16px; color: #6b7280; font-size: 0.85rem; background: #fff; border-top: 1px solid #e5e7eb; margin-top: 32px; }
+
+body {
+  margin: 0;
+  font-family: "Inter", system-ui, sans-serif;
+  background: #f3f4f6;
+  color: #111827;
+}
