@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { fetchProductById } from "../api/products";
 import ErrorState from "../components/ErrorState";
 import Loader from "../components/Loader";
@@ -8,6 +8,7 @@ import type { Product } from "../types/product";
 
 export default function ProductDetailPage() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const { addToCart } = useCart();
 
   const [product, setProduct] = useState<Product | null>(null);
@@ -40,6 +41,12 @@ export default function ProductDetailPage() {
     addToCart(product);
     setAdded(true);
     setTimeout(() => setAdded(false), 1500);
+  };
+
+  const handleBuyNow = () => {
+    if (!product) return;
+    addToCart(product);
+    navigate("/cart");
   };
 
   if (isLoading) return <Loader />;
@@ -93,9 +100,14 @@ export default function ProductDetailPage() {
           </p>
           <p className="detail-desc">{product.description}</p>
 
-          <button className="btn btn-primary" onClick={handleAddToCart}>
-            {added ? "Added ✓" : "Add to Cart"}
-          </button>
+          <div className="btn-row">
+            <button className="btn btn-primary" onClick={handleAddToCart}>
+              {added ? "Added ✓" : "Add to Cart"}
+            </button>
+            <button className="btn btn-buy" onClick={handleBuyNow}>
+              Buy Now
+            </button>
+          </div>
         </div>
       </div>
     </main>

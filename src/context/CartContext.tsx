@@ -1,10 +1,17 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  type ReactNode,
+} from "react";
 import type { CartItem, Product } from "../types/product";
 
 type Cart = {
   items: CartItem[];
   addToCart: (product: Product) => void;
   updateQuantity: (id: number, quantity: number) => void;
+  clearCart: () => void;
 };
 
 const CartContext = createContext<Cart | null>(null);
@@ -26,26 +33,39 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [items]);
 
   function addToCart(product: Product) {
-    const found = items.find((item) => item.product.id === product.id);
-    if (found) {
-      updateQuantity(product.id, found.quantity + 1);
-    } else {
-      setItems([...items, { product, quantity: 1 }]);
-    }
+    setItems((prev) => {
+      const found = prev.find((item) => item.product.id === product.id);
+      if (found) {
+        return prev.map((item) =>
+          item.product.id === product.id
+            ? { ...item, quantity: item.quantity + 1 }
+            : item
+        );
+      }
+      return [...prev, { product, quantity: 1 }];
+    });
   }
 
   function updateQuantity(id: number, quantity: number) {
     if (quantity <= 0) {
-      setItems(items.filter((item) => item.product.id !== id));
+      setItems((prev) => prev.filter((item) => item.product.id !== id));
     } else {
-      setItems(items.map((item) =>
-        item.product.id === id ? { ...item, quantity } : item
-      ));
+      setItems((prev) =>
+        prev.map((item) =>
+          item.product.id === id ? { ...item, quantity } : item
+        )
+      );
     }
   }
 
+  function clearCart() {
+    setItems([]);
+  }
+
   return (
-    <CartContext.Provider value={{ items, addToCart, updateQuantity }}>
+    <CartContext.Provider
+      value={{ items, addToCart, updateQuantity, clearCart }}
+    >
       {children}
     </CartContext.Provider>
   );
